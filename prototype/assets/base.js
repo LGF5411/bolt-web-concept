@@ -29,7 +29,7 @@ window.Concept = (() => {
   });
   menu?.addEventListener('click', e => { if (e.target.closest('a[href^="#"],a[href*=".html#"]')) setMenu(false); });
   const tabs = $$('.menu-tabs [role="tab"]');
-  function pickTab(t) { if (!t) return; tabs.forEach(x => { const on = x === t; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1; $('#' + x.getAttribute('aria-controls')).hidden = !on; }); }
+  function pickTab(t) { if (!t) return; tabs.forEach(x => { const on = x === t; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1; const panel = $('#' + x.getAttribute('aria-controls')); if (panel) panel.hidden = !on; }); }
   tabs.forEach((t, i) => {
     t.addEventListener('click', () => pickTab(t));
     t.addEventListener('keydown', e => {
@@ -70,7 +70,8 @@ window.Concept = (() => {
 
   /* design notes */
   let pop = null;
-  const closePop = () => { pop?.remove(); pop = null; };
+  const closePop = (refocus) => { if (!pop) return; const pin = $$('.pin')[+pop.dataset.for]; pop.remove(); pop = null; pin?.setAttribute('aria-expanded', 'false'); if (refocus) pin?.focus(); };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && pop) closePop(true); });
   { const t = $('#notesToggle'), n = $$('.pin').length; if (t && n) t.textContent = `Design notes · ${n}`; }
   $('#notesToggle')?.addEventListener('click', e => { const on = document.body.classList.toggle('notes'); e.currentTarget.setAttribute('aria-pressed', String(on)); if (!on) closePop(); });
   $$('.pin').forEach((p, i) => {
@@ -82,7 +83,7 @@ window.Concept = (() => {
       pop = document.createElement('div'); pop.className = 'pin-pop'; pop.dataset.for = i; pop.setAttribute('role', 'note');
       pop.innerHTML = '<b></b>'; pop.querySelector('b').textContent = p.dataset.note;
       text.split(/\n+/).map(l => l.trim()).filter(Boolean).forEach(l => { const m = l.match(/^(Why|Kept|Changed|Build|Test|A11y|Data):\s*(.*)$/); const row = document.createElement('p'); if (m) { const k = document.createElement('i'); k.textContent = m[1]; row.append(k, document.createTextNode(m[2])); } else row.textContent = l; pop.appendChild(row); });
-      p.parentElement.appendChild(pop);
+      p.parentElement.appendChild(pop); p.setAttribute('aria-expanded', 'true');
       const pr = p.getBoundingClientRect(), par = p.parentElement.getBoundingClientRect();
       let left = pr.left - par.left + 34;
       const maxLeft = Math.min(window.innerWidth - 16, par.right) - par.left - pop.offsetWidth;
@@ -110,9 +111,9 @@ window.Concept = (() => {
   let current = 0, timer = null, playing = true, opener = null, opts = {};
   const views = () => $$('#stage .view');
   function showView(i) {
-    views().forEach((v, k) => { v.classList.toggle('on', k === i); v.classList.toggle('left', k < i); });
-    $('#stage .screen')?.classList.toggle('dark', !!opts.darkViews?.includes(i));
-    current = i;
+    const vs = views(), vi = Math.min(i, vs.length - 1); vs.forEach((v, k) => { v.classList.toggle('on', k === vi); v.classList.toggle('left', k < vi); });
+    $('#stage .screen')?.classList.toggle('dark', !!opts.darkViews?.includes(vi));
+    current = vi;
     $$('#steps button').forEach((b, k) => {
       if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
       const p = b.querySelector('.prog'); p.classList.remove('run'); void p.offsetWidth;
@@ -157,7 +158,7 @@ window.Concept = (() => {
     const apps = $('#apps');
     if (apps) {
       $$('.apps-open').forEach(b => b.addEventListener('click', () => apps.showModal()));
-      $('.apps-x', apps).addEventListener('click', () => apps.close());
+      $('.apps-x', apps)?.addEventListener('click', () => apps.close());
       apps.addEventListener('click', e => { if (e.target === apps || e.target.closest('.app')) apps.close(); });
     }
     $$('#steps button').forEach(b => b.addEventListener('click', () => { showView(+b.dataset.step); schedule(); }));

@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Scooter pricing lab · Micromobility · Concept</title>
+<meta name="description" content="How I would approach scooter and e-bike pricing at Bolt: an interactive margin model with guardrails, rider-app ideas, experiment design and tooling for hundreds of cities. Portfolio concept.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22%230E1010%22/%3E%3Ctext x=%2232%22 y=%2244%22 font-family=%22Arial%22 font-weight=%22700%22 font-size=%2234%22 fill=%22%23fff%22 text-anchor=%22middle%22%3EA%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700..900&family=Inter:wght@400..800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/brand.css">
+<style>
+/* Pricing lab: a PM page in the site's own system. Grey panels, green for actions, one diverging scale for margin. */
+.pl-hero{padding:clamp(72px,10vw,140px) 0 clamp(40px,6vw,72px)}
+.pl-hero .wrap{display:grid;gap:22px;max-width:980px}
+.pl-lead{font-size:clamp(18px,1.6vw,21px);color:var(--muted);max-width:62ch}
+.pl-disc{font-size:14px;color:var(--muted)}
+.pl-hero .ctas,.pl-end .ctas{display:flex;flex-wrap:wrap;gap:12px}
+.pl-sec .sec-head{margin-bottom:clamp(28px,4vw,48px)}
+.pl-alt{background:#EEF2F0}
+.pl-grid{display:grid;grid-template-columns:minmax(260px,340px) 1fr;gap:clamp(20px,3vw,40px);align-items:start}
+.pl-controls{display:grid;gap:22px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);padding:22px}
+.pl-city{border:0;margin:0;padding:0;display:grid;gap:8px}
+.pl-city legend{font-weight:650;margin-bottom:8px}
+.pl-city label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.pl-city label:has(input:checked){border-color:var(--green);background:var(--green-soft)}
+.pl-city input{accent-color:var(--green);margin-top:4px}
+.pl-city span{display:grid}
+.pl-city small{color:var(--muted);font-size:13px}
+.pl-slider{display:grid;gap:8px}
+.pl-slider label{display:flex;justify-content:space-between;font-weight:650}
+.pl-slider output{font-family:var(--mono);font-variant-numeric:tabular-nums;font-weight:500}
+.pl-slider input{width:100%;accent-color:var(--green);min-height:28px}
+.pl-out{display:grid;gap:18px}
+.pl-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}
+.pl-tiles>div{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);padding:18px 18px 16px;display:grid;gap:4px}
+.pl-tiles dt{font-size:14px;color:var(--muted)}
+.pl-tiles dd{margin:0;font:750 clamp(28px,3vw,38px)/1.05 var(--font);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.pl-tiles .pl-delta{margin:0;font:400 13px/1.4 var(--font)!important;letter-spacing:0;color:var(--muted);min-height:1.4em}
+.pl-insight{font-size:17px;line-height:1.5;background:var(--green-soft);border-radius:var(--r-m);padding:16px 18px}
+.pl-insight b{color:var(--green-text)}
+.pl-map{margin:clamp(28px,4vw,44px) 0 0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);padding:clamp(16px,2.4vw,24px);display:grid;gap:14px}
+.pl-map figcaption{display:grid;gap:4px}
+.pl-map figcaption span{color:var(--muted);font-size:14px}
+.pl-chart{position:relative;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;gap:6px 8px}
+.pl-ylab{writing-mode:vertical-rl;transform:rotate(180deg);font-size:13px;color:var(--muted);text-align:center}
+.pl-xlab{grid-column:2;font-size:13px;color:var(--muted);text-align:center}
+#heat{width:100%;height:auto;display:block;touch-action:manipulation}
+#heat text{font:400 11px var(--font);fill:var(--muted)}
+#heat .cell{cursor:pointer}
+.pl-tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:13px;line-height:1.45;padding:8px 10px;border-radius:10px;white-space:nowrap;z-index:2;transform:translate(-50%,calc(-100% - 10px))}
+.pl-tip b{font-variant-numeric:tabular-nums}
+.pl-legend{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;font-size:13px;color:var(--muted)}
+.pl-legend i{display:inline-block;height:12px;border-radius:3px}
+.pl-ramp{width:96px;background:linear-gradient(90deg,#B4541B,#E6E9E7,#1F6B45)}
+.pl-hatch{width:16px;background:repeating-linear-gradient(45deg,#E6E9E7 0 3px,#0E1010 3px 4px)}
+.pl-cur{width:14px;height:14px!important;border:2.5px solid #0E1010;border-radius:4px}
+.pl-best{width:14px;height:14px!important;border:2.5px dashed #0E1010;border-radius:4px}
+.pl-legend span+i{margin-left:8px}
+.pl-how{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.pl-how summary{cursor:pointer;font-weight:650;padding:6px 0;min-height:44px;display:flex;align-items:center}
+.pl-how p{color:var(--muted);max-width:76ch;margin-top:10px}
+.pl-ideas{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;counter-reset:idea}
+.pl-ideas li{background:var(--surface);border-radius:var(--r-m);padding:22px;display:grid;gap:12px;align-content:start;counter-increment:idea}
+.pl-ideas h3::before{content:counter(idea) " ";color:var(--green-text)}
+.pl-prob{color:var(--muted)}
+.pl-ideas dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:4px 0 0;font-size:14px;border-top:1px solid var(--line);padding-top:12px}
+.pl-ideas dt{color:var(--muted)}
+.pl-ideas dd{margin:0}
+.pl-cols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,56px);align-items:start}
+.pl-cols h3{margin-bottom:16px}
+.pl-list{margin:0;padding-left:20px;display:grid;gap:12px}
+.pl-tree{display:grid;gap:10px}
+.pl-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pl-node{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:2px;font-size:14px}
+.pl-node b{font-size:13px;color:var(--muted);font-weight:600}
+.pl-ns{background:var(--green);border-color:var(--green);color:#fff;font-size:17px;font-weight:650}
+.pl-ns b{color:rgba(255,255,255,.85)}
+.pl-guard{border-style:dashed}
+.pl-code{margin:0;background:#0E1010;color:#E3F1E8;border-radius:var(--r-m);padding:20px;overflow-x:auto;font:400 13px/1.65 var(--mono)}
+.pl-steps{margin:0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:st}
+.pl-steps li{display:grid;grid-template-columns:32px 1fr;gap:2px 12px;counter-increment:st}
+.pl-steps li::before{content:counter(st);grid-row:span 2;width:28px;height:28px;border-radius:50%;background:var(--green-soft);color:var(--green-text);display:grid;place-items:center;font-weight:700;font-size:14px}
+.pl-steps span{color:var(--muted)}
+.pl-plan{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.pl-plan>div{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);padding:22px;display:grid;gap:12px;align-content:start}
+.pl-day{font-family:var(--mono);font-size:13px;color:var(--green-text)}
+.pl-end{padding:clamp(56px,8vw,112px) 0;background:#0E1010;color:#ECEEED}
+.pl-end p{color:#9AA39E;margin:12px 0 22px}
+@media (max-width:900px){.pl-grid,.pl-cols,.pl-plan{grid-template-columns:1fr}}
+@media (max-width:520px){.pl-tiles{grid-template-columns:1fr 1fr}.pl-tiles>div{padding:14px}.pl-row{grid-template-columns:1fr}.pl-ideas{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="concept">
+  <div class="wrap">
+    <span>Portfolio concept by Andrii<span class="cx"> · not affiliated with Bolt · prices and vehicles are examples</span></span>
+    <span class="concept-actions"><a class="notes-toggle" href="../index.html" style="text-decoration:none">← Case study</a> <button class="notes-toggle" type="button" id="notesToggle" aria-pressed="false">Design notes</button></span>
+  </div>
+</div>
+
+<header class="site-head" id="siteHead">
+  <div class="wrap has-pin">
+    <a class="wordmark" href="index.html" aria-label="Bolt concept home">Bolt <small>concept</small></a>
+    <div class="head-right">
+      <span class="lang" aria-label="Language: English">EN</span>
+      <a class="head-link" href="https://bolt.eu/en/support/" target="_blank" rel="noopener">Support<span class="visually-hidden"> (opens bolt.eu)</span></a>
+      <button class="btn-head" type="button" data-handoff>Get the app</button>
+      <button class="burger" type="button" id="menuBtn" aria-expanded="false" aria-controls="siteMenu" aria-label="Open menu">
+        <svg class="i-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="i-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    
+  </div>
+  <div class="site-menu" id="siteMenu" hidden>
+    <div class="wrap menu-grid">
+      <nav class="menu-main" aria-label="Main">
+        <div class="menu-tabs" role="tablist" aria-label="Menu sections"><button type="button" role="tab" id="mt-products" aria-controls="mp-products" aria-selected="true">Products</button><button type="button" role="tab" id="mt-earn" aria-controls="mp-earn" aria-selected="false" tabindex="-1">Earn with Bolt</button><button type="button" role="tab" id="mt-company" aria-controls="mp-company" aria-selected="false" tabindex="-1">Company</button><button type="button" role="tab" id="mt-safety" aria-controls="mp-safety" aria-selected="false" tabindex="-1">Safety</button><button type="button" role="tab" id="mt-support" aria-controls="mp-support" aria-selected="false" tabindex="-1">Support</button></div>
+        <div class="menu-panel" role="tabpanel" id="mp-products" aria-labelledby="mt-products"><ul><li><a href="rides.html">Rides</a></li><li><a href="rides.html#safety">Rider safety</a></li><li><a href="https://bolt.eu/en/driver/" target="_blank" rel="noopener">Become a driver<span class="visually-hidden"> (opens bolt.eu)</span></a></li><li><a href="https://bolt.eu/en/rides/features/bolt-send/" target="_blank" rel="noopener">Bolt Send<span class="visually-hidden"> (opens bolt.eu)</span></a></li></ul><ul><li><a href="scooters.html" aria-current="page">Scooters</a></li><li><a href="scooters.html#safety">Scooter safety</a></li><li><a href="bolt7.html">Meet Bolt 7</a></li><li><a href="https://bolt.eu/en/scooters/report/" target="_blank" rel="noopener">Report an issue<span class="visually-hidden"> (opens bolt.eu)</span></a></li></ul><ul><li><a href="drive.html">Bolt Drive</a></li><li><a href="drive.html#cars">Cars and prices</a></li><li><a href="drive.html#faq">FAQ</a></li><li><a href="https://bolt.eu/en/drive/" target="_blank" rel="noopener">Report a vehicle<span class="visually-hidden"> (opens bolt.eu)</span></a></li></ul><ul><li><a href="https://bolt.eu/en/food/" target="_blank" rel="noopener">Bolt Food<span class="visually-hidden"> (opens bolt.eu)</span></a></li><li><a href="https://bolt.eu/en/food/market/" target="_blank" rel="noopener">Bolt Market<span class="visually-hidden"> (opens bolt.eu)</span></a></li><li><a href="https://bolt.eu/en/food/courier/" target="_blank" rel="noopener">Become a courier<span class="visually-hidden"> (opens bolt.eu)</span></a></li><li><a href="https://bolt.eu/en/food/merchant/" target="_blank" rel="noopener">Add a restaurant or store<span class="visually-hidden"> (opens bolt.eu)</span></a></li></ul><ul><li><a href="https://bolt.eu/en/business/" target="_blank" rel="noopener">Bolt for Business<span class="visually-hidden"> (opens bolt.eu)</span></a></li><li><a href="https://bolt.eu/en/business/" target="_blank" rel="noopener">Benefits<span class="visually-hidden"> (opens bolt.eu)</span></a></li><li><a href="https://bolt.eu/en/business/" target="_blank" rel="noopener">Work profile<span class="visually-hidden"> (opens bolt.eu)</span></a></li></ul><ul><li><a href="https://bolt.eu/en/scooters/" target="_blank" rel="noopener">E-bikes<span class="visually-hidden"> (opens bolt.eu)</span></a></li><li><a href="https://bolt.eu/en/rides/" target="_blank" rel="noopener">Bolt Plus<span class="visually-hidden"> (opens bolt.eu)</span></a></li></ul></div><div class="menu-panel" role="tabpanel" id="mp-earn" aria-labelledby="mt-earn" hidden><ul><li><a href="https://bolt.eu/en/driver/" target="_blank" rel="noopener">Drive with Bolt<span class="visually-hidden"> (opens bolt.eu)</span></a></li><li><a href="https://bolt.eu/en/driver/" target="_blank" rel="noopener">Driver earnings<span class="visually-hidden"> (opens bolt.eu)</span></a></li></ul><ul><li><a href="https://bolt.eu/en/food/courier/" target="_blank" rel="noopener">Deliver with Bolt Food<span class="visually-hidden"> (opens bolt.eu)</span></a></li><li><a href="https://bolt.eu/en/food/courier/" target="_blank" rel="noopener">Courier earnings<span class="visually-hidden"> (opens bolt.eu)</span></a></li></ul><ul><li><a href="https://bolt.eu/en/food/merchant/" target="_blank" rel="noopener">Sell on Bolt Food<span class="visually-hidden"> (opens bolt.eu)</span></a></li><li><a href="https://bolt.eu/en/fleet/" target="_blank" rel="noopener">Bolt Fleets<span class="visually-hidden"> (opens bolt.eu)</span></a></li></ul></div><div class="menu-panel" role="tabpanel" id="mp-company" aria-labelledby="mt-company" hidden><ul><li><a href="https://bolt.eu/en/about/mission/" target="_blank" rel="noopener">About Bolt<span class="visually-hidden"> (opens bolt.eu)</span></a></li><li><a href="https://bolt.eu/en/about/mission/" target="_blank" rel="noopener">Our mission<span class="visually-hidden"> (opens bolt.eu)</span></a></li></ul><ul><li><a href="https://bolt.eu/en/careers/" target="_blank" rel="noopener">Careers<span class="visually-hidden"> (opens bolt.eu)</span></a></li><li><a href="https://bolt.eu/en/blog/" target="_blank" rel="noopener">Blog<span class="visually-hidden"> (opens bolt.eu)</span></a></li></ul></div><div class="menu-panel" role="tabpanel" id="mp-safety" aria-labelledby="mt-safety" hidden><ul><li><a href="rides.html#safety">Rider safety</a></li><li><a href="scooters.html#safety">Scooter safety</a></li></ul><ul><li><a href="https://bolt.eu/en/safety/" target="_blank" rel="noopener">Safety lab<span class="visually-hidden"> (opens bolt.eu)</span></a></li></ul></div><div class="menu-panel" role="tabpanel" id="mp-support" aria-labelledby="mt-support" hidden><ul><li><a href="https://bolt.eu/en/support/" target="_blank" rel="noopener">Riders<span class="visually-hidden"> (opens bolt.eu)</span></a></li><li><a href="https://bolt.eu/en/support/" target="_blank" rel="noopener">Drivers<span class="visually-hidden"> (opens bolt.eu)</span></a></li></ul><ul><li><a href="https://bolt.eu/en/support/" target="_blank" rel="noopener">Bolt Food<span class="visually-hidden"> (opens bolt.eu)</span></a></li><li><a href="https://bolt.eu/en/support/" target="_blank" rel="noopener">Bolt for Business<span class="visually-hidden"> (opens bolt.eu)</span></a></li></ul></div>
+      </nav>
+      <ul class="menu-side"><li><a href="https://bolt.eu/en/driver/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span><b>Become a driver</b><span>Make money on your terms</span></span><span class="visually-hidden"> (opens bolt.eu)</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></li><li><a href="https://bolt.eu/en/food/courier/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17l4-8h5l3 8M10 9 9 6H7"/></svg><span><b>Become a courier</b><span>Deliver food and get paid weekly</span></span><span class="visually-hidden"> (opens bolt.eu)</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></li><li><a href="https://bolt.eu/en/food/merchant/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-1-5H5zM5 9v11h14V9M10 20v-6h4v6"/></svg><span><b>Add a restaurant or store</b><span>Reach more customers</span></span><span class="visually-hidden"> (opens bolt.eu)</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></li><li><a href="https://bolt.eu/en/fleet/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16V11l2-5h10l2 5v5M3 16h18M7 19v-3M17 19v-3"/></svg><span><b>Sign up as a fleet owner</b><span>Add your fleet to Bolt</span></span><span class="visually-hidden"> (opens bolt.eu)</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></li><li><a href="https://bolt.eu/en/business/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v11H4zM9 8V5h6v3"/></svg><span><b>Bolt for Business</b><span>Rides and meals for your team</span></span><span class="visually-hidden"> (opens bolt.eu)</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></li></ul>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="pl-hero">
+    <div class="wrap">
+      <p class="eyebrow">Micromobility · pricing · concept</p>
+      <h1>Pricing that moves riders, not only revenue.</h1>
+      <p class="pl-lead">How I would approach scooter and e-bike pricing as a Product Manager at Bolt: a model to see the trade-offs, five ideas for the rider app, the experiments to prove them, and the tooling to run prices in hundreds of cities.</p>
+      <div class="ctas"><a class="btn btn-primary" href="#model">Try the model</a><a class="btn btn-quiet" href="#ideas">See the ideas</a></div>
+      <p class="pl-disc">Illustrative model with made-up parameters, not Bolt data. The point is the reasoning, not the numbers.</p>
+    </div>
+  </section>
+
+  <section class="block pl-sec" id="model" aria-labelledby="modelT">
+    <div class="wrap">
+      <div class="sec-head"><h2 id="modelT">The trade-off, in one model</h2><p>Two levers riders see every day: the unlock fee and the price per minute. Move them and watch margin, fleet use and affordability pull against each other.</p></div>
+
+      <div class="pl-grid">
+        <div class="pl-controls">
+          <fieldset class="pl-city"><legend>City type</legend>
+            <label><input type="radio" name="city" value="capital" checked> <span><b>Dense capital</b><small>Many short trips, busy fleet</small></span></label>
+            <label><input type="radio" name="city" value="commuter"> <span><b>Commuter city</b><small>Peaks at 8:00 and 17:30</small></span></label>
+            <label><input type="radio" name="city" value="tourist"> <span><b>Seasonal tourist city</b><small>Long, less price-sensitive rides</small></span></label>
+          </fieldset>
+          <div class="pl-slider">
+            <label for="unlock">Unlock fee <output id="unlockOut" for="unlock">€1.00</output></label>
+            <input type="range" id="unlock" min="0" max="1.5" step="0.1" value="1">
+          </div>
+          <div class="pl-slider">
+            <label for="ppm">Price per minute <output id="ppmOut" for="ppm">€0.15</output></label>
+            <input type="range" id="ppm" min="0.07" max="0.39" step="0.02" value="0.15">
+          </div>
+          <button class="btn btn-quiet btn-small" type="button" id="useBest">Use the recommended price</button>
+        </div>
+
+        <div class="pl-out">
+          <dl class="pl-tiles">
+            <div><dt>Margin per scooter per day</dt><dd id="kMargin">–</dd><dd id="kMarginD" class="pl-delta"></dd></div>
+            <div><dt>Rides per scooter per day</dt><dd id="kRides">–</dd><dd id="kRidesD" class="pl-delta"></dd></div>
+            <div><dt>A 10-minute ride costs</dt><dd id="kTen">–</dd><dd id="kTenD" class="pl-delta"></dd></div>
+            <div><dt>Riders who find no scooter</dt><dd id="kMiss">–</dd><dd id="kMissD" class="pl-delta"></dd></div>
+          </dl>
+          <p class="pl-insight" id="insight" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <figure class="pl-map">
+        <figcaption>
+          <b>Margin per scooter per day, for every price pair</b>
+          <span>Hover a cell for its numbers, click it to try that price. Hatched cells break a guardrail: a 10-minute ride above €3.00, or fewer than 3 rides per scooter per day.</span>
+        </figcaption>
+        <div class="pl-chart">
+          <span class="pl-ylab" aria-hidden="true">Unlock fee</span>
+          <svg id="heat" role="img" aria-labelledby="heatDesc"></svg>
+          <span class="pl-xlab" aria-hidden="true">Price per minute</span>
+          <div class="pl-tip" id="tip" hidden></div>
+        </div>
+        <p class="visually-hidden" id="heatDesc">Heatmap of modelled margin per scooter per day. The text above the chart names the recommended price and its margin.</p>
+        <div class="pl-legend" aria-hidden="true"><span>Loss</span><i class="pl-ramp"></i><span>Profit</span><i class="pl-hatch"></i><span>Breaks a guardrail</span><i class="pl-cur"></i><span>Your price</span><i class="pl-best"></i><span>Recommended</span></div>
+      </figure>
+
+      <details class="pl-how"><summary>How the model works</summary>
+        <p>Trips fall into three lengths: 4, 10 and 22 minutes. Each has its own price sensitivity, because the alternatives differ: short trips compete with walking (very sensitive), long ones with a bus or a ride (less sensitive). Demand per length = base × (price ÷ reference price)<sup>−elasticity</sup>. A scooter can only serve so many rides, so served rides flatten out as demand grows; the gap is riders who open the app and find nothing nearby.</p>
+        <p>Margin = revenue − cost per ride (payments, wear, battery swaps that grow with minutes) − cost per scooter per day (depreciation, operations, city fees). The recommended price is the highest-margin cell that passes both guardrails. At Bolt the elasticities would come from past price changes and experiments per city, re-estimated every few weeks.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="block pl-sec pl-alt" id="ideas" aria-labelledby="ideasT">
+    <div class="wrap">
+      <div class="sec-head"><h2 id="ideasT">Five ideas for the rider app</h2><p>Price is a product surface, not only a number. Each idea is written as an experiment: what I believe, what would prove it, and what must not get worse.</p></div>
+      <ol class="pl-ideas">
+        <li>
+          <h3>Fair slow zones</h3>
+          <p class="pl-prob">Per-minute pricing makes riders pay more when the city forces the scooter to 10 km/h. The rule is right; the bill feels like a penalty.</p>
+          <p><b>Idea.</b> Inside a slow zone, bill minutes at the time the same distance takes at normal speed, and show “Slow zone: you are not charged extra” on the display.</p>
+          <dl><dt>Believe</dt><dd>Fewer riders avoid or rush through slow zones, and price complaints drop.</dd><dt>Primary metric</dt><dd>Rides that start or end in slow zones</dd><dt>Guardrails</dt><dd>Margin per ride, speed violations</dd></dl>
+        </li>
+        <li>
+          <h3>Park where scooters are needed</h3>
+          <p class="pl-prob">Vans move scooters from where rides end to where they start. Every move costs money and time.</p>
+          <p><b>Idea.</b> When a rider picks a destination, offer a small credit for parking at a nearby dock or a zone short of scooters. Pricing becomes a rebalancing tool.</p>
+          <dl><dt>Believe</dt><dd>A €0.30 credit is cheaper than a van move and riders accept a 2-minute walk for it.</dd><dt>Primary metric</dt><dd>Van moves per 100 rides</dd><dt>Guardrails</dt><dd>Credit cost per ride, end-of-ride walk complaints</dd></dl>
+        </li>
+        <li>
+          <h3>Low-battery bounty</h3>
+          <p class="pl-prob">Low scooters sit unused until a swap team reaches them.</p>
+          <p><b>Idea.</b> A scooter under 25% shows “Ride it to a charging dock, get 5 free minutes”. Riders do the last mile of the charging route.</p>
+          <dl><dt>Believe</dt><dd>Docked low scooters cut swap trips and raise availability in the morning peak.</dd><dt>Primary metric</dt><dd>Battery swaps per scooter per day</dd><dt>Guardrails</dt><dd>Rides that end on an empty battery</dd></dl>
+        </li>
+        <li>
+          <h3>The pass that pays for itself</h3>
+          <p class="pl-prob">Frequent riders keep paying unlock fees because nobody tells them a pass would be cheaper.</p>
+          <p><b>Idea.</b> After a ride, once the maths is clear: “This month you would have saved €6.40 with Unlimited unlocks.” One tap to switch.</p>
+          <dl><dt>Believe</dt><dd>Riders on a pass ride more often and stay longer; the lost unlock fees come back as extra rides.</dd><dt>Primary metric</dt><dd>Rides per rider in the next 30 days</dd><dt>Guardrails</dt><dd>Net revenue per rider, pass cancellations</dd></dl>
+        </li>
+        <li>
+          <h3>Price before unlock</h3>
+          <p class="pl-prob">Riders see a per-minute rate, not what their trip will cost. Uncertainty makes the first ride feel risky.</p>
+          <p><b>Idea.</b> Type a destination, see “about €2.35, 9 min” before unlocking, the same answer the public scooters page gives.</p>
+          <dl><dt>Believe</dt><dd>A known total turns more map opens into first rides, especially for new riders.</dd><dt>Primary metric</dt><dd>First-ride conversion from app open</dd><dt>Guardrails</dt><dd>Estimate error, trip length</dd></dl>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="block pl-sec" id="test" aria-labelledby="testT">
+    <div class="wrap">
+      <div class="sec-head"><h2 id="testT">Testing prices when riders share one fleet</h2><p>A normal A/B test lies here. If half the riders get a cheaper price, they take the scooters the other half would have ridden. Both groups change, and the test overstates the win.</p></div>
+      <div class="pl-cols">
+        <div>
+          <h3>How I would run it</h3>
+          <ul class="pl-list">
+            <li><b>Switchback by zone and time.</b> Whole zones flip between prices in blocks of a few hours, so every rider in a place sees the same price at once.</li>
+            <li><b>City-level tests with a synthetic control</b> for big changes, such as a new pass. Similar cities that did not change become the baseline.</li>
+            <li><b>At least two full weeks</b>, so both weekends and a change in weather are in the data. Weather and events go in as covariates.</li>
+            <li><b>User-level A/B only for things that do not touch supply:</b> how a price is shown, pass messages, receipts.</li>
+            <li><b>Decide before launch</b> what result ships, what result kills it, and who decides.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>What I would measure</h3>
+          <div class="pl-tree" role="list">
+            <div class="pl-node pl-ns" role="listitem"><b>North star</b><span>Margin per scooter per day</span></div>
+            <div class="pl-row">
+              <div class="pl-node" role="listitem"><b>Use</b><span>Rides per scooter per day</span></div>
+              <div class="pl-node" role="listitem"><b>Price</b><span>Revenue per ride minus cost per ride</span></div>
+              <div class="pl-node" role="listitem"><b>Cost</b><span>Swaps and van moves per ride</span></div>
+            </div>
+            <div class="pl-node pl-guard" role="listitem"><b>Guardrails</b><span>Rides per active rider, 30-day retention, availability at app open, price complaints, parking compliance</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block pl-sec pl-alt" id="tooling" aria-labelledby="toolT">
+    <div class="wrap">
+      <div class="sec-head"><h2 id="toolT">Pricing hundreds of cities without hundreds of spreadsheets</h2><p>Every city has its own demand, costs and rules. The job of the tool is to let a small team change prices safely, quickly and with a reason attached.</p></div>
+      <div class="pl-cols">
+        <div>
+          <h3>One price, written as rules</h3>
+<pre class="pl-code" tabindex="0" aria-label="Example price rule"><code>city: tallinn
+vehicle: scooter
+base:      { unlock: 1.00, per_min: 0.15 }
+time:      [ { days: fri-sat, from: "22:00", per_min: +0.03 } ]
+zones:     [ { id: old-town, type: slow, bill_as: normal_speed } ]
+credits:   [ { trigger: park_in_short_zone, value: 0.30 } ]
+limits:    { per_min_max: 0.35, weekly_change_max: 10% }
+experiment:{ id: ttn-ppm-07, design: switchback, cells: 2 }
+owner: micromobility-pricing · reason: "more rides per scooter, see doc"</code></pre>
+        </div>
+        <div>
+          <h3>From idea to every city</h3>
+          <ol class="pl-steps">
+            <li><b>Propose</b><span>A price change with a reason and a target metric.</span></li>
+            <li><b>Simulate</b><span>The city's own elasticities show the expected effect, like the model above.</span></li>
+            <li><b>Check</b><span>Legal caps, affordability and the weekly change limit are checked automatically.</span></li>
+            <li><b>Test</b><span>Switchback in a few zones first, with the stop rule written down.</span></li>
+            <li><b>Roll out</b><span>City by city, with automatic rollback if a guardrail breaks.</span></li>
+            <li><b>Learn</b><span>Results update the elasticities, so the next proposal starts smarter.</span></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block pl-sec" id="plan" aria-labelledby="planT">
+    <div class="wrap">
+      <div class="sec-head"><h2 id="planT">My first 90 days</h2><p>Listen first, then fix what slows the team down, then ship.</p></div>
+      <div class="pl-plan">
+        <div><p class="pl-day">Days 1–30</p><h3>Understand</h3><ul class="pl-list"><li>Ride in three cities and read a month of price-related support tickets.</li><li>Map today's pricing flow: who changes a price, how long it takes, what breaks.</li><li>Agree the metric tree and guardrails with analytics, operations and finance.</li></ul></div>
+        <div><p class="pl-day">Days 31–60</p><h3>Prove</h3><ul class="pl-list"><li>Ship one quick rider win, such as the pass recommendation.</li><li>Run the first switchback test on per-minute price in one city.</li><li>Write the pricing rules format with engineering.</li></ul></div>
+        <div><p class="pl-day">Days 61–90</p><h3>Scale</h3><ul class="pl-list"><li>Roadmap for the pricing tool: simulate, check, test, roll out.</li><li>Second experiment: slow zones or parking credits.</li><li>A monthly pricing review with each region.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="photo-cta pl-end" aria-labelledby="endT">
+    <div class="wrap">
+      <div><h2 id="endT">See the rider side of the price.</h2><p>The scooters page shows the full price with the unlock fee, the nearest scooter and the slow zones.</p><div class="ctas"><a class="btn btn-primary" href="scooters.html#pricing">Open Scooters</a><a class="btn btn-quiet" href="../index.html#pricing-role">Back to the case study</a></div></div>
+    </div>
+  </section>
+</main>
+
+
+<dialog class="apps" id="apps" aria-labelledby="appsTitle">
+  <div class="apps-head"><h2 id="appsTitle">Bolt apps</h2><button class="apps-x" type="button" aria-label="Close">✕</button></div>
+  <p class="apps-sub">One account works in all of them.</p>
+  <ul class="apps-list">
+    <li><button type="button" class="app" data-handoff><span class="app-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 16V11l2-5h10l2 5v5M3 16h18M7 19v-3M17 19v-3M7 12h2M15 12h2"/></svg></span><span><b>Bolt</b><span>Rides, scooters, car-sharing and parcels</span></span><i>Get</i></button></li>
+    <li><a class="app" href="https://bolt.eu/en/food/" target="_blank" rel="noopener"><span class="app-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7zM9 8a3 3 0 0 1 6 0"/></svg></span><span><b>Bolt Food</b><span>Restaurants and groceries, delivered</span></span><i>bolt.eu <span aria-hidden="true">↗</span></i></a></li>
+    <li><a class="app" href="https://bolt.eu/en/driver/" target="_blank" rel="noopener"><span class="app-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M4.5 10h5M14.5 10h5M12 14v6"/></svg></span><span><b>Bolt Driver</b><span>Drive and earn on your own schedule</span></span><i>bolt.eu <span aria-hidden="true">↗</span></i></a></li>
+    <li><a class="app" href="https://bolt.eu/en/business/" target="_blank" rel="noopener"><span class="app-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h16v11H4zM9 8V5h6v3M4 13h16"/></svg></span><span><b>Bolt Business</b><span>Rides and meals for your team, one invoice</span></span><i>bolt.eu <span aria-hidden="true">↗</span></i></a></li>
+  </ul>
+</dialog>
+<footer>
+  <div class="wrap has-pin">
+    <div class="foot"><details class="fcol"><summary>Products</summary><ul><li><a href="rides.html">Rides</a></li><li><a href="scooters.html">Scooters &amp; e-bikes</a></li><li><a href="drive.html">Car-sharing</a></li><li><a href="https://bolt.eu/en/food/" target="_blank" rel="noopener">Bolt Food<span class="ext" aria-hidden="true">↗</span><span class="visually-hidden"> (opens bolt.eu)</span></a></li><li><a href="https://bolt.eu/en/food/market/" target="_blank" rel="noopener">Bolt Market<span class="ext" aria-hidden="true">↗</span><span class="visually-hidden"> (opens bolt.eu)</span></a></li><li><a href="https://bolt.eu/en/rides/features/bolt-send/" target="_blank" rel="noopener">Bolt Send<span class="ext" aria-hidden="true">↗</span><span class="visually-hidden"> (opens bolt.eu)</span></a></li><li><a href="https://bolt.eu/en/business/" target="_blank" rel="noopener">Bolt for Business<span class="ext" aria-hidden="true">↗</span><span class="visually-hidden"> (opens bolt.eu)</span></a></li></ul></details><details class="fcol"><summary>Earn</summary><ul><li><a href="https://bolt.eu/en/driver/" target="_blank" rel="noopener">Drive with Bolt<span class="ext" aria-hidden="true">↗</span><span class="visually-hidden"> (opens bolt.eu)</span></a></li><li><a href="https://bolt.eu/en/food/courier/" target="_blank" rel="noopener">Deliver with Bolt Food<span class="ext" aria-hidden="true">↗</span><span class="visually-hidden"> (opens bolt.eu)</span></a></li><li><a href="https://bolt.eu/en/food/merchant/" target="_blank" rel="noopener">Sell on Bolt Food<span class="ext" aria-hidden="true">↗</span><span class="visually-hidden"> (opens bolt.eu)</span></a></li><li><a href="https://bolt.eu/en/fleet/" target="_blank" rel="noopener">Bolt Fleets<span class="ext" aria-hidden="true">↗</span><span class="visually-hidden"> (opens bolt.eu)</span></a></li></ul></details><details class="fcol"><summary>Company</summary><ul><li><a href="https://bolt.eu/en/about/mission/" target="_blank" rel="noopener">About Bolt<span class="ext" aria-hidden="true">↗</span><span class="visually-hidden"> (opens bolt.eu)</span></a></li><li><a href="https://bolt.eu/en/careers/" target="_blank" rel="noopener">Careers<span class="ext" aria-hidden="true">↗</span><span class="visually-hidden"> (opens bolt.eu)</span></a></li><li><a href="https://bolt.eu/en/blog/" target="_blank" rel="noopener">Blog<span class="ext" aria-hidden="true">↗</span><span class="visually-hidden"> (opens bolt.eu)</span></a></li></ul></details><details class="fcol"><summary>Support</summary><ul><li><a href="https://bolt.eu/en/support/" target="_blank" rel="noopener">Help centre<span class="ext" aria-hidden="true">↗</span><span class="visually-hidden"> (opens bolt.eu)</span></a></li><li><a href="https://bolt.eu/en/business/" target="_blank" rel="noopener">Bolt for Business<span class="ext" aria-hidden="true">↗</span><span class="visually-hidden"> (opens bolt.eu)</span></a></li></ul></details><details class="fcol"><summary>Safety</summary><ul><li><a href="rides.html#safety">Rider safety</a></li><li><a href="scooters.html#safety">Scooter safety</a></li></ul></details><details class="fcol"><summary>Locations</summary><ul><li><a href="https://bolt.eu/en/cities/" target="_blank" rel="noopener">Our cities<span class="ext" aria-hidden="true">↗</span><span class="visually-hidden"> (opens bolt.eu)</span></a></li></ul></details></div>
+    <div class="foot-bar">
+      <div class="foot-id"><span class="wordmark foot-mark">Bolt</span><span class="region"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 15s5-4.6 5-8.5A5 5 0 0 0 3 6.5C3 10.4 8 15 8 15z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="6.5" r="1.8" fill="currentColor"/></svg>Tallinn, Estonia · English</span></div>
+      <div class="foot-cta"><button class="btn btn-small foot-btn" type="button" data-handoff>Get Bolt</button><a class="btn btn-small foot-btn" href="https://bolt.eu/en/food/" target="_blank" rel="noopener">Get Bolt Food<span class="ext" aria-hidden="true">↗</span><span class="visually-hidden"> (opens bolt.eu)</span></a></div>
+    </div>
+    <div class="legal"><span>Unofficial redesign concept for a portfolio by Andrii. Not affiliated with or endorsed by Bolt Technology OÜ. Photos and the 3D characters are Bolt’s own, from bolt.eu, used for a non-commercial portfolio. The Drive studio frames are AI-generated from a Bolt photo. Links marked ↗ open the real bolt.eu.</span><span class="mono">2026</span></div>
+    
+  </div>
+</footer>
+
+<div class="stage" id="stage" role="dialog" aria-modal="true" aria-labelledby="stageTitle" hidden>
+  <button class="stage-close" type="button" data-close aria-label="Close">
+    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="1.8"/></svg></button>
+  <div class="stage-phone stage-visual" aria-hidden="true">
+    
+        <img loading="lazy" decoding="async" class="view on photo" src="assets/img/sc-phone.webp" alt="" width="1280" height="818">
+
+  </div>
+  <div class="stage-panel">
+    <div style="display:grid;gap:10px">
+      <p class="eyebrow" id="stageEyebrow">Bolt · scooters</p>
+      <h2 id="stageTitle" tabindex="-1" style="outline:none">Your scooter is a short walk away.</h2>
+    </div>
+    <ol class="steps" id="steps">
+      
+      <li><button type="button" data-step="0"><b>Find it on the map</b><span>Battery and walking time first</span><i class="prog"></i></button></li>
+      <li><button type="button" data-step="1"><b>Scan to unlock</b><span>The handlebar code, one second</span><i class="prog"></i></button></li>
+      <li><button type="button" data-step="2"><b>Park in green</b><span>A photo ends the ride</span><i class="prog"></i></button></li>
+
+    </ol>
+    <button class="pause" type="button" id="pauseBtn" aria-pressed="false">Pause walkthrough</button>
+    <div class="handoff">
+      <div class="qr" aria-hidden="true"><svg id="qr" viewBox="0 0 29 29" shape-rendering="crispEdges"></svg></div>
+      <div class="handoff-copy">
+        <b id="handoffTitle">Point your phone camera at the code</b>
+        <p style="font-size:14px;color:var(--muted)" id="handoffText"></p>
+        <p class="send-or">No camera handy?</p>
+        <button class="btn btn-quiet btn-small send-link" type="button" id="sendLink">Send me a link instead</button>
+        <p class="send-msg" id="sendMsg" aria-live="polite"></p>
+        <button class="btn btn-primary open-app" type="button" id="openApp">Open the Bolt app</button>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<script src="assets/base.js"></script>
+<script src="assets/pricing.js"></script>
+</body>
+</html>

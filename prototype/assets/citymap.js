@@ -5,8 +5,14 @@ window.CityMap = (() => {
   let D = null;
 
   /* ---------- data ---------- */
-  async function load(b64) {
-    if (D) return D;
+  let loading = null;
+  function load(b64) {
+    if (D) return Promise.resolve(D);
+    if (!loading) loading = loadData(b64).catch(err => { loading = null; throw err; });
+    return loading;
+  }
+  async function loadData(b64) {
+    if (!('DecompressionStream' in window)) throw new Error('DecompressionStream is not supported');
     // '@url' loads the packed dataset as a cached file (web build); otherwise it is inlined as base64 (single-file build)
     let bin;
     if (b64[0] === '@') { const res = await fetch(b64.slice(1)); if (!res.ok) throw new Error('map data ' + res.status); bin = new Uint8Array(await res.arrayBuffer()); }
@@ -338,6 +344,7 @@ window.CityMap = (() => {
       };
       fx.addEventListener('pointerup', up); fx.addEventListener('pointercancel', up);
       if (opt.wheel !== false) fx.addEventListener('wheel', e => {
+        if (!e.ctrlKey && !e.metaKey) return;
         e.preventDefault(); const r = fx.getBoundingClientRect(); const mx = e.clientX - r.left, my = e.clientY - r.top;
         const [wx, wy] = view.s2w(mx, my); cam.s = clampS(cam.s * Math.exp(-e.deltaY * .0015));
         cam.x = wx - (mx - W / 2) / cam.s; cam.y = wy - (my - H / 2) / cam.s; anim = null; lastMove = performance.now(); kick();
