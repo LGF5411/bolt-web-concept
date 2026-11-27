@@ -249,7 +249,8 @@
 .near-list img{width:72px;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block;background:#fff}
 .near-list b{display:block;font-weight:650}
 .near-list span{font-size:13px;color:var(--muted)}
-.near-list .r{text-align:right;font-variant-numeric:tabular-nums}
+.near-list .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.near-list .r b{display:inline}
 .near-list .r b{font-size:15px}
 .back-link{justify-self:start;border:0;background:none;padding:0;font:600 14px/1 var(--font);color:var(--green-text);cursor:pointer}
 .car-card{display:grid;grid-template-columns:132px minmax(0,1fr);gap:14px;align-items:center}
@@ -865,7 +866,7 @@ Data: example rates, labelled; production reads the rate card per city.</button>
     const noun = { all: ['car', 'cars'], everyday: ['everyday car', 'everyday cars'], electric: ['electric car', 'electric cars'], suv: ['SUV', 'SUVs'], van: ['van', 'vans'], premium: ['premium car', 'premium cars'] }[st.kind];
     setText($('#nearTitle'), within ? `${within} ${noun[within === 1 ? 0 : 1]} within a 10-minute walk` : `No ${noun[1]} this close. The nearest are below.`);
     const top = vis.slice(0, 6).map(o => ({ ...o, r: walkTo(o.c) })).sort((a, b) => (a.r ? a.r.time : 1e9) - (b.r ? b.r.time : 1e9)).slice(0, 3);
-    $('#nearList').innerHTML = top.map(o => `<li><button type="button" data-id="${o.c.id}"><img loading="lazy" decoding="async" src="${img(o.c.kind)}" alt="" width="640" height="482"><span><b>${KIND[o.c.kind].name} · ${walkMin(o.r)} min walk</b><span>${o.c.kind === 'electric' ? 'Charge' : 'Fuel'} ${o.c.fuel}% · ~${o.c.range} km</span></span><span class="r"><b>${eur(KIND[o.c.kind].min)}</b><br><span>/ min</span></span></button></li>`).join('');
+    $('#nearList').innerHTML = top.map(o => `<li><button type="button" data-id="${o.c.id}"><img loading="lazy" decoding="async" src="${img(o.c.kind)}" alt="" width="640" height="482"><span><b>${KIND[o.c.kind].name} · ${walkMin(o.r)} min walk</b><span>${o.c.kind === 'electric' ? 'Charge' : 'Fuel'} ${o.c.fuel}% · ~${o.c.range} km</span></span><span class="r"><b>${eur(KIND[o.c.kind].min)}</b><span> / min</span></span></button></li>`).join('');
     $$('#nearList button').forEach(b => b.addEventListener('click', () => select(cars[+b.dataset.id])));
   }
   function frame() {

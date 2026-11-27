@@ -45,7 +45,7 @@ p{margin:0}
 .top nav::-webkit-scrollbar{display:none}
 .top nav a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:550;padding:8px 10px;border-radius:999px;white-space:nowrap}
 .top nav a:hover,.top nav a[aria-current="true"]{color:var(--ink);background:#EAEFEC}
-.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;font:650 16px/1 var(--font);text-decoration:none;border:1px solid transparent;cursor:pointer;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border-radius:10px;font:650 16px/1 var(--font);text-decoration:none;border:1px solid transparent;cursor:pointer;white-space:nowrap}
 .btn-primary{background:var(--green);color:#fff}
 .btn-primary:hover{background:#24734C}
 .btn-quiet{background:var(--surface);color:var(--ink);border-color:var(--line)}
@@ -113,7 +113,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{text-align:left;vertical-align:top;padding:14px 12px 14px 0;border-bottom:1px solid var(--line)}
 th{font:500 12px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500}
 td b{font-weight:650}
-.tag{display:inline-block;font:600 11px/1 var(--mono);padding:4px 7px;border-radius:999px;background:#EAEFEC;color:var(--ink);white-space:nowrap}
+.tag{display:inline-block;font:600 11px/1 var(--mono);padding:4px 7px;border-radius:5px;background:#EAEFEC;color:var(--ink);white-space:nowrap}
 .tag.aaa{background:var(--green-soft);color:var(--green-text)}
 .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .cuts{display:grid;gap:12px}
@@ -126,7 +126,7 @@ td b{font-weight:650}
 .metric b{font:760 36px/1 var(--font);letter-spacing:-.03em}
 .metric span{font-size:14px;color:var(--muted)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips span{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:14px;font-weight:550}
+.chips span{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-size:14px;font-weight:550}
 .swatches{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .sw{display:grid;gap:6px;font:500 11px/1.2 var(--mono);color:var(--muted)}
 .sw i{width:56px;height:40px;border-radius:10px;box-shadow:inset 0 0 0 1px rgba(14,16,16,.1)}
@@ -180,7 +180,7 @@ details.more[open]>summary::after{content:"−"}
   <div class="wrap">
     <a class="who" href="#top">Andrii <span>· Product design</span></a>
     <nav aria-label="Case study sections">
-      <a href="#problem">Problem</a><a href="#brand">Brand fit</a><a href="#pages">Solutions</a><a href="#scale">Scale</a><a href="#ship">Shipping</a><a href="#cuts">What I cut</a><a href="#limits">Limits</a>
+      <a href="#problem">Problem</a><a href="#brand">Brand fit</a><a href="#pages">Solutions</a><a href="#scale">Scale</a><a href="#ship">Shipping</a><a href="#cuts">What I cut</a><a href="#limits">Limits</a><a href="#me">About me</a>
     </nav>
     <a class="btn btn-primary" href="prototype/index.html">Open the prototype</a>
   </div>
@@ -260,7 +260,7 @@ details.more[open]>summary::after{content:"−"}
         <figure><div class="shot"><img src="case/v3-home.jpg" alt="Version 3 of Home: a white page with the headline 'Get around. Get delivered.', the Get Bolt and Get Bolt Food buttons and a large photo of friends by a Bolt car, e-bike and scooter." loading="lazy" width="1600" height="1000"></div>
           <figcaption><b>v3 · this concept.</b> Bolt's header and full menu, Bolt's page order, white pages and big real photography. The map and the race moved down to where a visitor is ready to compare.</figcaption></figure>
       </div>
-      <h3 style="margin:56px 0 20px">What I took from bolt.eu, and what I added</h3>
+      <details class="more"><summary>What I took from bolt.eu, and what I added: eight parts of the house style</summary>
       <div class="table-wrap"><table>
         <thead><tr><th>House style on bolt.eu</th><th>Kept in the concept</th><th>Added on top</th></tr></thead>
         <tbody>
@@ -272,7 +272,7 @@ details.more[open]>summary::after{content:"−"}
           <tr><td><b>Photography</b>: real people on real vehicles, real app screens</td><td>Bolt's own photos, phones and app screens from bolt.eu, full width where Bolt shows them full width; no drawn UI</td><td>AI images only where Bolt had none, made from Bolt's photos and labelled</td></tr>
           <tr><td><b>Page order</b>: hero → products → facts → download → news → footer</td><td>The same order on every page, so the site still reads as bolt.eu</td><td>One answer block per page, placed where the visitor's question comes up</td></tr>
           <tr><td><b>Footer and app links</b></td><td>Bolt's six footer groups and "Get Bolt" / "Get Bolt Food"</td><td>Footer groups become an accordion on phones; "Explore apps" lists all four Bolt apps</td></tr>
-        </tbody></table></div>
+        </tbody></table></div></details>
       <figure style="margin:48px 0 0"><div class="shot"><img src="case/menu.jpg" alt="The concept's full menu, modelled on bolt.eu: tabs for Products, Earn with Bolt, Company, Safety and Support, link columns for each product, and five quick actions on the right such as Become a driver and Bolt for Business." loading="lazy" width="1600" height="1000"></div>
         <figcaption><b>Bolt's menu, rebuilt.</b> The three lines open the same structure as bolt.eu. Concept pages open in place, the rest of bolt.eu is marked; social and legal links stay Bolt's own.</figcaption></figure>
     </div>
@@ -281,7 +281,7 @@ details.more[open]>summary::after{content:"−"}
   <section class="s" id="idea" aria-labelledby="idea-h">
     <div class="wrap">
       <div class="s-head"><p class="label">Idea</p><h2 id="idea-h">Plan on the web, finish in the app.</h2>
-        <p>People who reach bolt.eu mostly don't have the app yet. The page's job is to answer their question well enough that installing feels like the obvious next step, without rebuilding the app in the browser.</p></div>
+        <p>My assumption, to check against Bolt's analytics: most people who reach bolt.eu don't have the app yet. The page's job is to answer their question well enough that installing feels like the obvious next step, without rebuilding the app in the browser.</p></div>
       <div class="principles">
         <div class="card"><b class="n">01</b><h3>Answer first</h3><p>Each page has one block that answers the visitor's question: cost, time, the nearest vehicle, the rules.</p></div>
         <div class="card"><b class="n">02</b><h3>Recognisably Bolt</h3><p>Bolt's page order, photography, colours and words. The new parts use the same cards, buttons and spacing.</p></div>
@@ -299,7 +299,7 @@ details.more[open]>summary::after{content:"−"}
         </tbody></table></div></details>
       <div class="two" style="margin-top:40px">
         <figure><div class="shot"><img src="case/apps.jpg" alt="Explore apps dialog listing four Bolt apps: Bolt, Bolt Food, Bolt Driver and Bolt Business." loading="lazy" width="1600" height="1000"></div>
-          <figcaption><b>Explore apps (F4, F5).</b> One clear place for all four Bolt apps, so riders and partners never share a list. The header keeps "Get Bolt" as the one main action.</figcaption></figure>
+          <figcaption><b>Explore apps (F4, F5).</b> One clear place for all four Bolt apps, so riders and partners never share a list. The header keeps "Get the app" as the one main action.</figcaption></figure>
         <figure><div class="shot"><img src="case/download.jpg" alt="Download our apps band: a phone with the Bolt app, tabs for Rides, Delivery and Earn, and a QR code for the chosen app." loading="lazy" width="1600" height="1000"></div>
           <figcaption><b>A handoff that knows the product (F1).</b> Rides, Delivery and Earn each get their own QR code and app. On the product pages, the handoff also carries the route and price.</figcaption></figure>
       </div>
@@ -328,7 +328,7 @@ details.more[open]>summary::after{content:"−"}
           <ul><li>"Your price, before you install": the route follows real streets and one-way rules, with a fare range per ride type and the arrival time.</li>
             <li>"From Tallinn Airport, priced in advance": five common trips with their fares. One click puts the trip into the planner.</li>
             <li>One main action, "Continue in the app", carries the route, ride type and price (F1, F2).</li></ul>
-          <p class="aha"><b>AHA:</b> the answer to one of the most searched questions, "bolt price to the airport", is on the page, before any install.</p>
+          <p class="aha"><b>AHA:</b> the answer to a question people type into search, "bolt price to the airport", is on the page, before any install.</p>
           <a class="open" href="prototype/rides.html">Open Rides →</a></div>
       </article>
 
@@ -383,6 +383,9 @@ details.more[open]>summary::after{content:"−"}
           <p class="muted" style="font-size:14px">Mirrored in <a href="https://www.figma.com/design/fLN2qOjjAF8B5WLSsILCOb/Bolt-web-concept-%C2%B7-components---handoff" target="_blank" rel="noopener">Figma<span class="visually-hidden"> (opens Figma)</span></a> as variables, text styles and components. One shared stylesheet for every page. Each component has default, hover, focus, pressed, loading, empty and error states (for example "That is right here, pick somewhere a little further away").</p>
           <div class="swatches" aria-label="Colour tokens"><span class="sw"><i style="background:#0E1010"></i>ink</span><span class="sw"><i style="background:#FFFFFF"></i>page</span><span class="sw"><i style="background:#2B8659"></i>green</span><span class="sw"><i style="background:#23744C"></i>green text</span><span class="sw"><i style="background:#E3F1E8"></i>green soft</span><span class="sw"><i style="background:#5C6660"></i>muted</span><span class="sw"><i style="background:#0B0D0D"></i>dark band</span></div></div>
         <div class="card"><h3>Cities without live data</h3><p>The city comes from the URL or the visitor's location, with a picker. Every answer block has a fallback in the same component: where there is no vehicle feed or estimates are not allowed, the map card becomes a static "from" price table and the handoff. Prices always come from the pricing service, never from the page.</p></div>
+        </div>
+      <details class="more"><summary>Languages, performance and search</summary>
+      <div class="two" style="margin:16px 0 24px">
         <div class="card"><h3>Languages</h3><p>Components are sized for German and Finnish, not English: buttons grow with their label, headlines wrap instead of shrinking, numbers and currencies come from the locale. Layouts use logical properties so right-to-left markets need no second design.</p></div>
         <div class="card"><h3>Performance and search</h3><p>Text and the first photo paint first; photos load lazily; the map loads after the page is usable, from one cached file shared by all pages. In production: server-rendered text for search, Bolt's own vector tiles, and a budget of LCP under 2.5 s and INP under 200 ms at p75 on a mid-range Android. Each page answers a high-intent query in its own text ("bolt price to Tallinn airport").</p></div>
       </div>
@@ -391,7 +394,8 @@ details.more[open]>summary::after{content:"−"}
         <div class="metric"><b>≈5 s</b><span>until the live map is ready on the same profile; the page is usable before that</span></div>
         <div class="metric"><b>66–115 KB</b><span>of HTML per page, photos in WebP; the 425 KB map file is loaded once for all pages</span></div>
       </div>
-      <details class="more"><summary>Accessibility: WCAG 2.2 AA by default, AAA where it matters</summary>
+      </details>
+      <details class="more" style="margin-top:0"><summary>Accessibility: WCAG 2.2 AA by default, AAA where it matters</summary>
       <p class="muted" style="margin:12px 0">Checked with automated tests (contrast, names, focus, target size, reflow at 320 px) and keyboard passes at five screen widths. Not yet tested with screen-reader users.</p>
       <div class="table-wrap"><table>
         <thead><tr><th>WCAG 2.2</th><th>Level</th><th>What the design does</th></tr></thead>
@@ -424,6 +428,7 @@ details.more[open]>summary::after{content:"−"}
           <tr><td>5</td><td><b>Hold to unlock hero on Drive</b></td><td>Showing a real car nearby makes car-sharing feel close and simple.</td><td>Clicks to the car map and to "Rent a car"</td><td>Drive LCP, scroll depth</td></tr>
           <tr><td>6</td><td><b>Bolt 7 launch page</b> behind the Bolt 7 promos</td><td>A promo that lands on its own story converts better than one that lands on an old article.</td><td>Rent a scooter clicks from the promo</td><td>Bounce on the launch page</td></tr>
         </tbody></table></div>
+      <div class="note"><p class="label">What is missing here</p><p>A baseline. I have no access to Bolt's numbers, so no test has an expected effect size yet. Before test 1 I would read today's rate from CTA click to install out of the existing smart link, and attribute web to store through the link's campaign parameter. Without that, "installs per click" is a direction, not a target.</p></div>
     </div>
   </section>
 
@@ -486,10 +491,19 @@ details.more[open]>summary::after{content:"−"}
     </div>
   </section>
 
+  <section class="s" id="me" aria-labelledby="me-h">
+    <div class="wrap">
+      <div class="s-head"><p class="label">Who made this</p><h2 id="me-h">I am at the start, and I would like your critique.</h2>
+        <p>I am Andrii, a product designer in Tallinn with no commercial design experience yet. Nobody asked for this case: I use Bolt, I wanted to learn how a public site for 50 countries is built, and working inside someone else's design system taught me more than drawing my own.</p>
+        <p>If you work on bolt.eu, the most useful thing you could tell me is where this concept would break in real life: pricing rules, markets, the CMS, anything I could not see from outside. I am also looking for a junior product, UX/UI or web design role, or an internship, in Tallinn or remote.</p></div>
+      <div class="cta-row"><a class="btn btn-primary" href="https://www.linkedin.com/in/andrii-shnayder-a15bb8440/" target="_blank" rel="noopener">Write to me on LinkedIn <span aria-hidden="true">↗</span></a><a class="btn btn-quiet" href="https://lgf5411.github.io/Portfolia/" target="_blank" rel="noopener">Other work <span aria-hidden="true">↗</span></a></div>
+    </div>
+  </section>
+
   <section class="s" id="appendix" aria-labelledby="appendix-h">
     <div class="wrap">
       <div class="s-head"><p class="label">Appendix</p><h2 id="appendix-h">Content audit: consistency across eight pages.</h2><p>Reviewed on 23 October 2026. Severity is a design judgement; without analytics every finding is a hypothesis to validate.</p></div>
-      <div class="table-wrap"><table>
+      <details class="more" style="margin-top:8px"><summary>The audit table: eight pages, five checks</summary><div class="table-wrap"><table>
         <thead><tr><th>Page</th><th>Headline pattern</th><th>Main button</th><th>Act on the web</th><th>Price on page</th></tr></thead>
         <tbody>
           <tr><td><b>Home</b></td><td>Slogan</td><td>Get Bolt / Get Bolt Food</td><td>No</td><td>No</td></tr>
@@ -500,14 +514,14 @@ details.more[open]>summary::after{content:"−"}
           <tr><td><b>Bolt Food</b></td><td>Offer</td><td>Get the app</td><td>Order online</td><td>Offer only</td></tr>
           <tr><td><b>Bolt Market</b></td><td>Product</td><td>Get Bolt Food</td><td>No</td><td>No</td></tr>
           <tr><td><b>Bolt for Business</b></td><td>Benefit</td><td>Get Started</td><td>Contact us</td><td>No</td></tr>
-        </tbody></table></div>
+        </tbody></table></div></details>
       <p class="muted" style="margin-top:16px;font-size:14px">Also found: the Bolt 7 promo's "Learn more" opens the Bolt 6 story (F3); products hide behind a menu icon and "Register" means partners, not riders (F4, F5); copy slips such as "in over 850+ cities" (F7), and images without alt text on every page reviewed, for example 30 of 34 on Scooters (F8, needs a manual pass).</p>
     </div>
   </section>
 </main>
 
 <footer>
-  <div class="wrap"><span>Andrii · Product design case study · 2026</span><span>Independent concept. Not affiliated with or endorsed by Bolt Technology OÜ. Contact details are in my CV.</span></div>
+  <div class="wrap"><span>Andrii · Product design case study · 2026</span><span>Independent concept. Not affiliated with or endorsed by Bolt Technology OÜ. <a href="https://www.linkedin.com/in/andrii-shnayder-a15bb8440/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://lgf5411.github.io/Portfolia/" target="_blank" rel="noopener">Portfolio</a></span></div>
 </footer>
 
 <script>

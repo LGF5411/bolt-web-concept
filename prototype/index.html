@@ -118,7 +118,7 @@
 .hero-c h1{max-width:14ch;margin:0 auto}
 .hero-c .sub{font-size:20px;line-height:1.45;color:var(--muted);max-width:32rem;margin:24px auto 0}
 .hero-c .ctas{justify-content:center;margin-top:40px}
-.hero-photo{display:block;width:min(1240px,calc(100% - 40px));height:auto;aspect-ratio:2/1;object-fit:cover;border-radius:28px;margin:clamp(72px,7vw,112px) auto 0}
+.hero-photo{display:block;width:min(1200px,calc(100% - 40px));height:auto;aspect-ratio:2/1;object-fit:cover;border-radius:28px;margin:clamp(72px,7vw,112px) auto 0}
 .svc{width:min(400px,80vw);display:grid;gap:6px;text-decoration:none;color:inherit}
 .svc img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:24px;background:#F1F2F2;margin-bottom:18px;transition:transform 400ms var(--glide)}
 .svc:hover img{transform:scale(1.015)}
@@ -170,8 +170,11 @@
 .about h2{font-size:clamp(40px,6vw,84px);max-width:16ch;margin:14px auto 0}
 .about-sub{max-width:42rem;margin:24px auto 0;font-size:20px;line-height:1.5;color:#fff}
 .stats{list-style:none;padding:0;margin:56px auto 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;max-width:1000px}
-.stats li{display:grid;gap:6px;background:rgba(0,0,0,.14);border-radius:24px;padding:28px 16px}
-.stats b{font:900 clamp(40px,4.4vw,60px)/1 var(--display);letter-spacing:-.02em}
+.stats li{display:grid;gap:10px;justify-items:center;padding:4px 16px;border-left:1px solid rgba(255,255,255,.22)}
+.stats li:first-child{border-left:0}
+.stats span{display:inline-flex;align-items:center;gap:8px;line-height:1.3}
+.stats svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.stats b{font:900 clamp(36px,3.8vw,52px)/1 var(--display);letter-spacing:-.02em}
 .stats span{color:#E8F6EE;font-size:15px}
 /* download our apps: their dark band, plus a QR right there (one scan instead of a button that leads to a QR) and the earning apps */
 .dl{background:#0E1010;color:#F2F5F3;padding:128px 0 112px;overflow:hidden}
@@ -257,7 +260,8 @@
   .b7-sub,.about-sub{font-size:17px}
   .b7-feats{grid-template-columns:minmax(0,1fr)}
   .b7-shot img{border-radius:20px}
-  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 0}
+  .stats li:nth-child(odd){border-left:0}
   .news2,.feat{grid-template-columns:minmax(0,1fr)}
   .dl{padding:72px 0}
   .dl-grid{grid-template-columns:minmax(0,1fr);gap:40px;margin-top:40px}
@@ -407,10 +411,10 @@ Test: clicks from Home to product pages; guardrail Home LCP.</button>
       <h2 id="aboutT">Bolt is the first European mobility super-app.</h2>
       <p class="about-sub">We make cities for people, with better alternatives for every trip a private car serves: rides, shared cars, scooters, and food and grocery delivery.</p>
       <ul class="stats">
-        <li><b>200M+</b><span>riders</span></li>
-        <li><b>4.5M+</b><span>partners who earn with Bolt</span></li>
-        <li><b>50+</b><span>countries</span></li>
-        <li><b>850+</b><span>cities</span></li>
+        <li><b>200M+</b><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>riders</span></li>
+        <li><b>4.5M+</b><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3.5 10.5 9 12M20.5 10.5 15 12M12 15v6"/></svg>partners who earn with Bolt</span></li>
+        <li><b>50+</b><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>countries</span></li>
+        <li><b>850+</b><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V9l6-3v15M10 21V4l10 4v13M2 21h20M14 11h2M14 15h2"/></svg>cities</span></li>
       </ul>
       <div class="ctas"><a class="btn btn-light" href="https://bolt.eu/en/about/mission/" target="_blank" rel="noopener">Our mission <span class="ext" aria-hidden="true">↗</span></a></div>
     </div>
@@ -483,7 +487,7 @@ Test: installs per CTA click, by tab.</button>
 
   <section class="block" aria-labelledby="newsT">
     <div class="wrap">
-      <div class="news-head"><h2 id="newsT">News and updates</h2><a class="btn btn-primary" href="https://bolt.eu/en/blog/" target="_blank" rel="noopener" aria-label="View all news on the Bolt blog (opens bolt.eu)">View all <span class="ext" aria-hidden="true">↗</span></a></div>
+      <div class="news-head"><h2 id="newsT">News and updates</h2><a class="btn btn-quiet btn-small" href="https://bolt.eu/en/blog/" target="_blank" rel="noopener" aria-label="View all news on the Bolt blog (opens bolt.eu)">View all <span class="ext" aria-hidden="true">↗</span></a></div>
       <div class="news2">
         <a class="feat photo" href="https://bolt.eu/en/blog/bolt-send-package-delivery/" target="_blank" rel="noopener">
           <span class="feat-img"><img src="assets/img/news-send.webp" alt="" loading="lazy" width="768" height="384"></span>
